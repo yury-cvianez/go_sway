@@ -27,7 +27,25 @@ receives the response and returns the output.
 ## Addr's
 - 001: Threshold unhealty; block an available server after two consecutive health check failure.
 - 002: Threshold healty; returns server after two consecutive health check successes.
-
+- 003: Configured Servers; can be configured in the file json. 
+  - **Example:** 
+``` 
+{
+  "servers": [
+    {
+      "name": "backend1",
+      "host": "localhost",
+      "port": 5216
+    },
+    {
+      "name": "backend2",
+      "host": "localhost",
+      "port": 5210
+    }
+  ]
+}
+```
+- 004:  
 
 ## Architecture
 
