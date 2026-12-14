@@ -27,3 +27,14 @@ receives the response and returns the output.
 ## Addr's
 - 001: Threshold unhealty; block an available server after two consecutive health check failure.
 - 002: Threshold healty; returns server after two consecutive health check successes.
+
+
+## Architecture
+
+```
+cli ──► Proxy ──► Destination Server ──► Response Feedback
+            │                              
+            └──► Routing Engine
+                 │ 
+                 └──► Backend List ──► Health Check
+```
