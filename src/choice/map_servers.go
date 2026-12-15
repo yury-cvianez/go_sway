@@ -15,9 +15,9 @@ func ServersOn() ([]Proxys, error) {
 
 	var catalog back_list.Servers
 
-	servers, err := catalog.GetServer()
-	if err != nil {
-		fmt.Println(err)
+	servers, error := catalog.GetServer()
+	if error != nil {
+		return nil, fmt.Errorf("Error listing servers: %w", error)
 	}
 
 	var urls []Proxys

@@ -7,11 +7,11 @@ import (
 	"net/http/httputil"
 )
 
-func GoServer() {
+func GoServer() error {
 
 	destiny, error := choice.Chosen()
 	if error != nil {
-		fmt.Println(error)
+		return fmt.Errorf("Error retrieving the referral server: %w", error)
 	}
 
 	fmt.Println("Starting server", destiny.Name)
@@ -26,4 +26,5 @@ func GoServer() {
 		fmt.Printf("Error starting proxy: %v\n", err)
 	}
 
+	return nil
 }
