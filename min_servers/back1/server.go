@@ -16,7 +16,7 @@ func Server() error {
 	fmt.Println("Start server in port 5216")
 
 	if error := http.ListenAndServe(":5216", nil); error != nil {
-		return fmt.Errorf("Error while starting server in port 5216: ", error)
+		return fmt.Errorf("Error while starting server in port 5216: %w", error)
 	}
 
 	return nil
