@@ -50,8 +50,8 @@ func Server() error {
 	}
 
 	http.HandleFunc("/", identityHandler)
-	addr := fmt.Sprintf(":%d", idServer.Port)
-	fmt.Println("Start server in port %s", addr)
+	addr := fmt.Sprintf(":%v", idServer.Port)
+	fmt.Println("Start server in port %s\n", addr)
 
 	if error := http.ListenAndServe(addr, nil); error != nil {
 		return fmt.Errorf("Error while starting server: %w", error)
