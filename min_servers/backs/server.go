@@ -15,13 +15,17 @@ type ServerIdentity struct {
 
 func idLocal() (ServerIdentity, error) {
 
-	error := godotenv.Load()
-	if error != nil {
-		return ServerIdentity{}, fmt.Errorf("Error reading env file: %w", error)
-	}
+	// error := godotenv.Load()
+	// if error != nil {
+	// 	return ServerIdentity{}, fmt.Errorf("Error reading env file: %w", error)
+	// }
 
-	portServer := os.Getenv("PORT")
-	nameServer := os.Getenv("NAMEID")
+	_ = godotenv.Load()
+
+	id := os.Getenv("BACKEND_ID")
+
+	portServer := os.Getenv("PORT") + id
+	nameServer := os.Getenv("NAMEID") + id
 
 	idServer := ServerIdentity{
 		Port: portServer,
@@ -31,15 +35,11 @@ func idLocal() (ServerIdentity, error) {
 	return idServer, nil
 }
 
-func identityHandler(w http.ResponseWriter, r *http.Request) {
+func identityHandler(server ServerIdentity) http.HandlerFunc {
 
-	idServer, error := idLocal()
-	if error != nil {
-		http.Error(w, "Error retrieving server identity", http.StatusInternalServerError)
-		return
+	return func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "I am %v", server.Name)
 	}
-
-	fmt.Fprintf(w, "I am %v", idServer.Name)
 }
 
 func Server() error {
@@ -49,7 +49,8 @@ func Server() error {
 		return fmt.Errorf("Error .env server: %w", error)
 	}
 
-	http.HandleFunc("/", identityHandler)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", identityHandler(idServer))
 	addr := fmt.Sprintf(":%v", idServer.Port)
 	fmt.Println("Start server in port %s\n", addr)
 
