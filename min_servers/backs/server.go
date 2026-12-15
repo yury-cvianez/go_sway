@@ -8,19 +8,24 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func idLocal() (map[string]any, error) {
+type ServerIdentity struct {
+	Port string
+	Name string
+}
+
+func idLocal() (ServerIdentity, error) {
 
 	error := godotenv.Load()
 	if error != nil {
-		return nil, fmt.Errorf("Error reading env file: %w", error)
+		return ServerIdentity{}, fmt.Errorf("Error reading env file: %w", error)
 	}
 
 	portServer := os.Getenv("PORT")
 	nameServer := os.Getenv("NAMEID")
 
-	idServer := map[string]any{
-		"port": portServer,
-		"name": nameServer,
+	idServer := ServerIdentity{
+		Port: portServer,
+		Name: nameServer,
 	}
 
 	return idServer, nil
@@ -34,12 +39,7 @@ func identityHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	name, ok := idServer["name"]
-	if !ok {
-		http.Error(w, "Error retrieving name server", http.StatusInternalServerError)
-		return
-	}
-	fmt.Fprint(w, "I am %s", name)
+	fmt.Fprintf(w, "I am %v", idServer.Name)
 }
 
 func Server() error {
@@ -49,16 +49,12 @@ func Server() error {
 		return fmt.Errorf("Error .env server: %w", error)
 	}
 
-	port, ok := idServer["port"]
-	if !ok {
-		return fmt.Errorf("Error retrieving port")
-	}
-
 	http.HandleFunc("/", identityHandler)
-	fmt.Println("Start server in port %s", port)
+	addr := fmt.Sprintf(":%d", idServer.Port)
+	fmt.Println("Start server in port %s", addr)
 
-	if error := http.ListenAndServe(":5216", nil); error != nil {
-		return fmt.Errorf("Error while starting server in port 5216: %w", error)
+	if error := http.ListenAndServe(addr, nil); error != nil {
+		return fmt.Errorf("Error while starting server: %w", error)
 	}
 
 	return nil
