@@ -1,13 +1,13 @@
 package main
 
 import (
-	"go_away/min_servers/back1"
+	"go_away/min_servers/backs"
 	"log"
 )
 
 func main() {
 
-	if error := back1.Server(); error != nil {
+	if error := backs.Server(); error != nil {
 		log.Fatal(error)
 	}
 }
