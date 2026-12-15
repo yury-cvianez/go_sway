@@ -24,8 +24,8 @@ func idLocal() (ServerIdentity, error) {
 
 	id := os.Getenv("BACKEND_ID")
 
-	portServer := os.Getenv("PORT") + id
-	nameServer := os.Getenv("NAMEID") + id
+	portServer := os.Getenv("PORT" + id)
+	nameServer := os.Getenv("NAMEID" + id)
 
 	idServer := ServerIdentity{
 		Port: portServer,
@@ -52,9 +52,9 @@ func Server() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", identityHandler(idServer))
 	addr := fmt.Sprintf(":%v", idServer.Port)
-	fmt.Println("Start server in port %s\n", addr)
+	fmt.Printf("Start server in port %s\n", addr)
 
-	if error := http.ListenAndServe(addr, nil); error != nil {
+	if error := http.ListenAndServe(addr, mux); error != nil {
 		return fmt.Errorf("Error while starting server: %w", error)
 	}
 
