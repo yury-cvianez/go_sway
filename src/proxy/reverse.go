@@ -23,7 +23,7 @@ func GoServer() error {
 	fmt.Println("Proxy listening port :3000")
 
 	if err := http.ListenAndServe(":3000", proxy); err != nil {
-		fmt.Printf("Error starting proxy: %v\n", err)
+		return fmt.Errorf("Error starting proxy: %w", err)
 	}
 
 	return nil

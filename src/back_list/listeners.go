@@ -11,9 +11,9 @@ type Servers struct {
 	Servers []Parameters `json:"servers"`
 }
 type Parameters struct {
-	Name string `json: "name"`
-	Host string `json: "host"`
-	Port int64  `json: "port"`
+	Name string `json:"name"`
+	Host string `json:"host"`
+	Port int64  `json:"port"`
 }
 
 func _open_catalog() (*os.File, error) {
