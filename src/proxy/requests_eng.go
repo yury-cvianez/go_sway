@@ -6,7 +6,7 @@ import (
 	"net/url"
 )
 
-func OpenInternalRequest() (*url.URL, error) {
+func OpenInternalRequest() (url.URL, error) {
 
 	proxys, error := choice.Availables()
 	if error != nil {
@@ -18,5 +18,5 @@ func OpenInternalRequest() (*url.URL, error) {
 	}
 
 	server := choice.Chosen(proxys)
-	return &server.Url, nil
+	return server.Url, nil
 }
