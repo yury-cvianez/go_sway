@@ -1,25 +1,31 @@
 package choice
 
 import (
-	"sync"
 	"sync/atomic"
-
-	"golang.org/x/telemetry/counter"
 )
-
-type ControlRequest struct {
-	Count atomic.Int64
-}
 
 type TicketDispenser struct {
 	ticket int64
+	count  atomic.Int64 // count of requests
 }
 
-func countRequestAtomic() int64 {
+func (t *TicketDispenser) GerPassword(nservers int64) int64 {
 
-	var count ControlRequest
+	var serverPwd int64
 
-	wg := sync.WaitGroup()
-	counter.Add(1)
+	t.count.Add(1)
+
+	crequest := t.count.Load()
+	numberRequest := crequest - 1
+
+	if numberRequest < nservers {
+		serverPwd = (nservers * 0) + numberRequest
+		return serverPwd
+	}
+
+	serverPwd = numberRequest - 1%nservers
+	//serverPwd = numberRequest - int64(math.Round(float64(numberRequest/nservers)))*nservers
+
+	return serverPwd
 
 }
