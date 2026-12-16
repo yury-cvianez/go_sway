@@ -24,7 +24,7 @@ func Chosen(proxys_availables []Proxys) Proxys {
 	serverIndex := dispenser.GerPassword(int64(len(proxys_availables)))
 	server := proxys_availables[serverIndex]
 
-	fmt.Printf("\nChosen Server %d: %s", serverIndex, server.Name)
+	fmt.Printf("\nChosen Server %d: %s ", serverIndex, server.Name)
 
 	return server
 }

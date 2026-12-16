@@ -18,9 +18,7 @@ func GoServer() error {
 				return
 			}
 
-			r.In.URL.Scheme = destiny.Scheme
-			r.In.URL.Host = destiny.Host
-			r.In.Host = destiny.Host
+			r.SetURL(&destiny)
 		},
 
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
