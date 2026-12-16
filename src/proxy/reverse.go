@@ -2,20 +2,18 @@ package proxy
 
 import (
 	"fmt"
-	"go_away/src/choice"
 	"net/http"
 	"net/http/httputil"
 )
 
 func GoServer() error {
 
-	destiny, error := choice.Chosen()
+	destiny, error := OpenInternalRequest()
 	if error != nil {
 		return fmt.Errorf("Error retrieving the referral server: %w", error)
 	}
 
-	fmt.Println("Starting server", destiny.Name)
-	proxy := httputil.NewSingleHostReverseProxy(&destiny.Url)
+	proxy := httputil.NewSingleHostReverseProxy(destiny)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		proxy.ServeHTTP(w, r)
