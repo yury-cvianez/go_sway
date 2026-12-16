@@ -1,7 +1,9 @@
 package proxy
 
 import (
+	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"net/http/httputil"
 )
@@ -19,6 +21,18 @@ func GoServer() error {
 			r.In.URL.Scheme = destiny.Scheme
 			r.In.URL.Host = destiny.Host
 			r.In.Host = destiny.Host
+		},
+
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+
+			log.Printf("Proxy error in %s - %s: %v", r.Method, r.URL.Path, err)
+
+			status := http.StatusInternalServerError
+			msg := fmt.Sprintf("Backend service unavailable: %s", err)
+
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(status)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 		},
 	}
 
