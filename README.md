@@ -49,10 +49,42 @@ receives the response and returns the output.
 
 ## Architecture
 
+- Overview
 ```
-cli ──► Proxy ──► Destination Server ──► Response Feedback
+cli ──► Proxy (P1) ──► Destination Server ──► Response Feedback
             │                              
             └──► Routing Engine
                  │ 
-                 └──► Backend List ──► Health Check
+                 └──► Selection Algorithm (P2)
+                 │ 
+                 └──► Backend List (P3) ──► Health Check (P4)
+```
+
+- Selection Algorithm
+```
+Proxy ──► OpenInternalRequest ──► Chosen
+            │                              
+            └──► Referral
+                  │                              
+                  └──► MapAvailableServers
+                  │                              
+                  └──► RoundRobin
+
+
+---------------------------------------------------
+
+When opening an internal request to ask for 
+a server path to be provided the following occurs:
+
+- First, the referral evaluates the available server 
+that have been checked and are healthy
+
+- After, Dynamically and depending on the number 
+available servers, the ticket machine uses an atomic 
+counter that ensures value consistency across 
+simultaneos requests, allowing it to track the 
+request count, So the password is generated 
+based on the remainder of a division, 
+where the dividend is the counter and the divisor 
+is the number of servers we have and we have our chosen one.
 ```
