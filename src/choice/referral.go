@@ -2,6 +2,8 @@ package choice
 
 import "fmt"
 
+var dispenser TicketDispenser
+
 func Availables() ([]Proxys, error) {
 
 	proxys, error := ServersOn()
@@ -18,8 +20,6 @@ func Availables() ([]Proxys, error) {
 }
 
 func Chosen(proxys_availables []Proxys) Proxys {
-
-	var dispenser TicketDispenser
 
 	serverIndex := dispenser.GerPassword(int64(len(proxys_availables)))
 	server := proxys_availables[serverIndex]
