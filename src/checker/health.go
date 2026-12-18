@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-func healthEndpoint() {
+func HealthEndpoint() {
 
 	proxies := backends.ProxysPointer.Load()
 
@@ -16,7 +16,7 @@ func healthEndpoint() {
 	for i, p := range proxiesUpdated {
 		fmt.Printf("Checking health in : %s\n", p.Name)
 
-		resp, err := http.Get(p.Url.String())
+		resp, err := http.Get(p.Url.String() + "/health")
 		if err != nil || resp.StatusCode != 200 {
 			proxiesUpdated[i].Status = backends.Dead
 			continue

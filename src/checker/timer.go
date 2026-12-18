@@ -16,7 +16,7 @@ func AsyncChecker(ctx context.Context, interval time.Duration) {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				go healthEndpoint()
+				go HealthEndpoint()
 			}
 		}
 	}()

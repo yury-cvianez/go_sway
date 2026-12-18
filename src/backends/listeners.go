@@ -59,7 +59,7 @@ func (c *Catalog) GetServersCatalog() error {
 	for _, s := range c.Servers {
 		serveUrl := url.URL{
 			Scheme: "http",
-			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
+			Host:   fmt.Sprintf("%s:%d/identity", s.Host, s.Port),
 		}
 		urls = append(urls, Proxies{
 			Name:   s.Name,

@@ -5,12 +5,23 @@ import (
 	"go_away/src/backends"
 	"go_away/src/machine"
 	"net/url"
+	"slices"
 )
 
 func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 
 	proxiesPtr := backends.ProxysPointer.Load()
 	proxies := *proxiesPtr
+
+	proxiesRead := make(backends.ListProxies, len(proxies))
+	copy(proxiesRead, proxies)
+
+	proxiesAlive := slices.DeleteFunc(proxiesRead, func(p backends.Proxies) bool {
+		return p.Status != backends.Alive
+	})
+	if len(proxiesAlive) == 0 {
+		return url.URL{}, fmt.Errorf("No live proxies")
+	}
 
 	index := machine.Chosen(len(proxies))
 	server := proxies[index]

@@ -38,7 +38,17 @@ func idLocal() (ServerIdentity, error) {
 func identityHandler(server ServerIdentity) http.HandlerFunc {
 
 	return func(w http.ResponseWriter, r *http.Request) {
+
 		fmt.Fprintf(w, "I am %v", server.Name)
+	}
+}
+
+func healthHandler() http.HandlerFunc {
+
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintln(w, "OK")
 	}
 }
 
@@ -50,7 +60,8 @@ func Server() error {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", identityHandler(idServer))
+	mux.HandleFunc("/identity", identityHandler(idServer))
+	mux.HandleFunc("/health", healthHandler())
 	addr := fmt.Sprintf(":%v", idServer.Port)
 	fmt.Printf("Start server in port %s\n", addr)
 
