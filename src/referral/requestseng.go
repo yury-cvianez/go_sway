@@ -7,14 +7,13 @@ import (
 	"net/url"
 )
 
-func OpenInternalRequest(machine *machine.TicketMachine, proxys []backends.Proxys) (url.URL, error) {
+func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 
-	if len(proxys) == 0 {
-		return url.URL{}, fmt.Errorf("No servers available")
-	}
+	proxiesPtr := backends.ProxysPointer.Load()
+	proxies := *proxiesPtr
 
-	index := machine.Chosen(len(proxys))
-	server := proxys[index]
+	index := machine.Chosen(len(proxies))
+	server := proxies[index]
 	fmt.Printf(" --- Server: %s\n", server.Name)
 
 	return server.Url, nil
