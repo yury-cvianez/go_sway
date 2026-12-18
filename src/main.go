@@ -13,7 +13,7 @@ func main() {
 
 	proxys, error := backends.Availables()
 	if error != nil {
-		log.Fatalf("Error internal request for servers available: %w", error)
+		log.Fatalf("Error internal request for servers available: %v", error)
 	}
 
 	if error := proxy.GoServer(serverMachine, proxys); error != nil {

@@ -10,33 +10,11 @@ type Proxys struct {
 	Url  url.URL
 }
 
-func _serversOn() ([]Proxys, error) {
-
-	var catalog Servers
-
-	servers, error := catalog.GetServer()
-	if error != nil {
-		return nil, fmt.Errorf("Error listing servers: %w", error)
-	}
-
-	var urls []Proxys
-	for _, s := range servers {
-		serveUrl := url.URL{
-			Scheme: "http",
-			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
-		}
-		urls = append(urls, Proxys{
-			Name: s.Name,
-			Url:  serveUrl,
-		})
-	}
-
-	return urls, nil
-}
-
 func Availables() ([]Proxys, error) {
 
-	proxys, error := _serversOn()
+	var catalog Catalog
+
+	proxys, error := catalog.GetServersCatalog()
 	if error != nil {
 		return nil, fmt.Errorf("Error retrieving available servers: %w", error)
 	}

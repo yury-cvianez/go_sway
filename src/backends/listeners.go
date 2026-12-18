@@ -4,10 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 )
 
-type Servers struct {
+type Catalog struct {
 	Servers []Parameters `json:"servers"`
 }
 type Parameters struct {
@@ -42,17 +43,33 @@ func _read_catalog() ([]byte, error) {
 	return jsonB, nil
 }
 
-func (s *Servers) GetServer() ([]Parameters, error) {
+func (c *Catalog) GetServersCatalog() ([]Proxys, error) {
 
 	jsonB, err := _read_catalog()
 	if err != nil {
 		return nil, err
 	}
 
-	err = json.Unmarshal(jsonB, s)
+	err = json.Unmarshal(jsonB, c)
 	if err != nil {
 		return nil, fmt.Errorf("Error retrieving server from catalog: %w", err)
 	}
 
-	return s.Servers, nil
+	if err != nil {
+		return nil, fmt.Errorf("Error listing servers: %w", err)
+	}
+
+	var urls []Proxys
+	for _, s := range c.Servers {
+		serveUrl := url.URL{
+			Scheme: "http",
+			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
+		}
+		urls = append(urls, Proxys{
+			Name: s.Name,
+			Url:  serveUrl,
+		})
+	}
+
+	return urls, nil
 }
