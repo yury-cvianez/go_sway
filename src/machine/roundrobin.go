@@ -16,11 +16,6 @@ func (t *TicketDispenser) GerPassword(nservers int64) int64 {
 	crequest := t.Count.Add(1)
 	numberRequest := crequest - 1
 
-	if numberRequest < nservers {
-		serverPwd = (nservers * 0) + numberRequest
-		return serverPwd
-	}
-
 	serverPwd = numberRequest % nservers
 	//serverPwd = numberRequest - int64(math.Round(float64(numberRequest/nservers)))*nservers
 
