@@ -47,19 +47,15 @@ func (c *Catalog) GetServersCatalog() ([]Proxys, error) {
 
 	jsonB, err := _read_catalog()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("Error while reading for get server catalog: %w", err)
 	}
 
 	err = json.Unmarshal(jsonB, c)
 	if err != nil {
-		return nil, fmt.Errorf("Error retrieving server from catalog: %w", err)
+		return nil, fmt.Errorf("Error retrieving and listing servers from catalog: %w", err)
 	}
 
-	if err != nil {
-		return nil, fmt.Errorf("Error listing servers: %w", err)
-	}
-
-	var urls []Proxys
+	var urls ListProxys
 	for _, s := range c.Servers {
 		serveUrl := url.URL{
 			Scheme: "http",
@@ -70,6 +66,8 @@ func (c *Catalog) GetServersCatalog() ([]Proxys, error) {
 			Url:  serveUrl,
 		})
 	}
+
+	ProxysPointer.Store(&urls)
 
 	return urls, nil
 }
