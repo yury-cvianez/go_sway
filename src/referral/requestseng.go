@@ -7,12 +7,7 @@ import (
 	"net/url"
 )
 
-func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
-
-	proxys, error := backends.Availables()
-	if error != nil {
-		return url.URL{}, fmt.Errorf("Error internal request for servers available: %w", error)
-	}
+func OpenInternalRequest(machine *machine.TicketMachine, proxys []backends.Proxys) (url.URL, error) {
 
 	if len(proxys) == 0 {
 		return url.URL{}, fmt.Errorf("No servers available")
