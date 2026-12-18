@@ -43,31 +43,36 @@ func _read_catalog() ([]byte, error) {
 	return jsonB, nil
 }
 
-func (c *Catalog) GetServersCatalog() ([]Proxys, error) {
+func (c *Catalog) GetServersCatalog() error {
 
 	jsonB, err := _read_catalog()
 	if err != nil {
-		return nil, fmt.Errorf("Error while reading for get server catalog: %w", err)
+		return fmt.Errorf("Error while reading for get server catalog: %w", err)
 	}
 
 	err = json.Unmarshal(jsonB, c)
 	if err != nil {
-		return nil, fmt.Errorf("Error retrieving and listing servers from catalog: %w", err)
+		return fmt.Errorf("Error retrieving and listing servers from catalog: %w", err)
 	}
 
-	var urls ListProxys
+	var urls ListProxies
 	for _, s := range c.Servers {
 		serveUrl := url.URL{
 			Scheme: "http",
 			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
 		}
-		urls = append(urls, Proxys{
-			Name: s.Name,
-			Url:  serveUrl,
+		urls = append(urls, Proxies{
+			Name:   s.Name,
+			Url:    serveUrl,
+			Status: Pending,
 		})
+	}
+
+	if len(urls) == 0 {
+		return fmt.Errorf("No servers in catalog")
 	}
 
 	ProxysPointer.Store(&urls)
 
-	return urls, nil
+	return nil
 }

@@ -9,14 +9,16 @@ import (
 
 func main() {
 
-	serverMachine := &machine.TicketMachine{}
+	var catalog backends.Catalog
 
-	proxys, error := backends.Availables()
-	if error != nil {
-		log.Fatalf("Error internal request for servers available: %v", error)
+	// initially fills in the proxies
+	if error := catalog.GetServersCatalog(); error != nil {
+		log.Fatalf("Internal error when listing configured servers in the catalog: %v", error)
 	}
 
-	if error := proxy.GoServer(serverMachine, proxys); error != nil {
+	serverMachine := &machine.TicketMachine{}
+
+	if error := proxy.GoServer(serverMachine); error != nil {
 		log.Fatal(error)
 	}
 
