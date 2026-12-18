@@ -1,21 +1,19 @@
-package choice
+package machine
 
 import (
 	"sync/atomic"
 )
 
 type TicketDispenser struct {
-	ticket int64
-	count  atomic.Int64 // count of requests
+	Ticket int64
+	Count  atomic.Int64 // count of requests
 }
 
 func (t *TicketDispenser) GerPassword(nservers int64) int64 {
 
 	var serverPwd int64
 
-	t.count.Add(1)
-
-	crequest := t.count.Load()
+	crequest := t.Count.Add(1)
 	numberRequest := crequest - 1
 
 	if numberRequest < nservers {

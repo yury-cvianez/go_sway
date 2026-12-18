@@ -1,4 +1,4 @@
-package back_list
+package backends
 
 import (
 	"encoding/json"

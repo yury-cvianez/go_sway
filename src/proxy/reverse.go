@@ -3,17 +3,19 @@ package proxy
 import (
 	"encoding/json"
 	"fmt"
+	"go_away/src/machine"
+	"go_away/src/referral"
 	"log"
 	"net/http"
 	"net/http/httputil"
 )
 
-func GoServer() error {
+func GoServer(machine *machine.TicketMachine) error {
 
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
 
-			destiny, error := OpenInternalRequest()
+			destiny, error := referral.OpenInternalRequest(machine)
 			if error != nil {
 				return
 			}

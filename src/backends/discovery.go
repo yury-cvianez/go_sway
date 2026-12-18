@@ -1,8 +1,7 @@
-package choice
+package backends
 
 import (
 	"fmt"
-	"go_away/src/back_list"
 	"net/url"
 )
 
@@ -11,9 +10,9 @@ type Proxys struct {
 	Url  url.URL
 }
 
-func ServersOn() ([]Proxys, error) {
+func _serversOn() ([]Proxys, error) {
 
-	var catalog back_list.Servers
+	var catalog Servers
 
 	servers, error := catalog.GetServer()
 	if error != nil {
@@ -33,4 +32,19 @@ func ServersOn() ([]Proxys, error) {
 	}
 
 	return urls, nil
+}
+
+func Availables() ([]Proxys, error) {
+
+	proxys, error := _serversOn()
+	if error != nil {
+		return nil, fmt.Errorf("Error retrieving available servers: %w", error)
+	}
+
+	if len(proxys) == 0 {
+		return nil, fmt.Errorf("No servers available")
+	}
+
+	return proxys, nil
+
 }
