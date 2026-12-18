@@ -20,11 +20,11 @@ func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 		return p.Status != backends.Alive
 	})
 	if len(proxiesAlive) == 0 {
-		return url.URL{}, fmt.Errorf("No live proxies")
+		return url.URL{}, fmt.Errorf("No live proxies: %v", proxiesAlive)
 	}
 
-	index := machine.Chosen(len(proxies))
-	server := proxies[index]
+	index := machine.Chosen(len(proxiesAlive))
+	server := proxiesAlive[index]
 	fmt.Printf(" --- Server: %s\n", server.Name)
 
 	return server.Url, nil

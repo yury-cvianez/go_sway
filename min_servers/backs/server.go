@@ -62,6 +62,7 @@ func Server() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/identity", identityHandler(idServer))
 	mux.HandleFunc("/health", healthHandler())
+
 	addr := fmt.Sprintf(":%v", idServer.Port)
 	fmt.Printf("Start server in port %s\n", addr)
 
