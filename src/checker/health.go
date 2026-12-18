@@ -24,6 +24,7 @@ func HealthEndpoint() {
 		if err != nil || resp.StatusCode != 200 {
 			proxiesUpdated[i].Status = backends.Dead
 			resp.Body.Close()
+
 			continue
 		}
 
