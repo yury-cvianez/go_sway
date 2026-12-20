@@ -19,7 +19,7 @@ var ProxiesBlockPointer atomic.Pointer[BlockList]
 
 var NoBlock = []backends.ProxyState{backends.Alive}
 
-func DefineBlocks(url url.URL, state backends.ProxyState) {
+func GetBlocks() BlockList {
 
 	var blocks BlockList
 
@@ -27,6 +27,11 @@ func DefineBlocks(url url.URL, state backends.ProxyState) {
 	if blocksPtr != nil {
 		blocks = append(blocks, (*blocksPtr)...)
 	}
+
+	return blocks
+}
+
+func SetBlocks(url url.URL, state backends.ProxyState, blocks BlockList) {
 
 	// remove became active
 	if state == backends.Alive {

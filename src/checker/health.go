@@ -50,6 +50,7 @@ func HealthEndpoint() {
 
 	proxies := backends.ProxiesPointer.Load()
 	client := http.Client{Timeout: 8 * time.Second}
+	blocks := GetBlocks()
 
 	proxiesUpdated := make(backends.ProxiesList, len(*proxies))
 	copy(proxiesUpdated, *proxies)
@@ -85,7 +86,7 @@ func HealthEndpoint() {
 
 		if counter.Count >= threshold {
 			counter.Count = 0
-			DefineBlocks(p.Url, state)
+			SetBlocks(p.Url, state, blocks)
 		}
 
 		HealthCounters[key] = counter
@@ -94,7 +95,7 @@ func HealthEndpoint() {
 	}
 
 	proxiesUpdated = slices.DeleteFunc(proxiesUpdated, func(p backends.Proxies) bool {
-		return slices.ContainsFunc(*ProxiesBlockPointer.Load(), func(b ProxiesBlock) bool {
+		return slices.ContainsFunc(blocks, func(b ProxiesBlock) bool {
 			return p.Url.String() == b.Url.String()
 		})
 	})
