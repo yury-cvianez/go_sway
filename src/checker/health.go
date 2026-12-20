@@ -71,7 +71,6 @@ func HealthEndpoint() {
 		healthMu.Lock()
 
 		proxiesUpdated[i].State = state
-		ManageBlocks(p.Url, state)
 
 		threshold := HealthState[state].Threshold
 		key := p.Url.String()
@@ -86,6 +85,7 @@ func HealthEndpoint() {
 
 		if counter.Count >= threshold {
 			counter.Count = 0
+			DefineBlocks(p.Url, state)
 		}
 
 		HealthCounters[key] = counter
