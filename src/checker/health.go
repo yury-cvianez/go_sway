@@ -74,10 +74,14 @@ func CheckHealth() {
 		})
 
 		if exists {
-			if counter.Count == 0 {
-				proxiesAvailable[i].State = state
-			} else { // reloads the same one
-				proxiesAvailable[i].State = proxiesAvailable[i].State
+			index := slices.IndexFunc(proxiesAvailable, func(b backends.ProxiesAvailable) bool {
+				return b.Url.String() == url
+			})
+
+			if index >= 0 {
+				if counter.Count == 0 {
+					proxiesAvailable[index].State = state
+				}
 			}
 		} else {
 			proxiesAvailable = append(proxiesAvailable, backends.ProxiesAvailable{
