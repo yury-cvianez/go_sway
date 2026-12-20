@@ -18,7 +18,7 @@ func main() {
 	if error := catalog.GetServersCatalog(); error != nil {
 		log.Fatalf("Internal error when listing configured servers in the catalog: %v", error)
 	}
-	checker.HealthEndpoint()
+	checker.CheckHealth()
 
 	// Perform checks periodically
 	ctx, cancel := context.WithCancel(context.Background())

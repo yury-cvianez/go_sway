@@ -5,21 +5,32 @@ import (
 	"sync/atomic"
 )
 
-type ProxyState string
+type ProxyHealth string
 
 const (
-	Pending ProxyState = "pending"
-	Dead    ProxyState = "dead"
-	Alive   ProxyState = "alive"
+	Healthy   ProxyHealth = "healthy"
+	Unhealthy ProxyHealth = "unhealthy"
 )
 
-type Proxies struct {
+type ProxiesAvailable struct {
 	Name  string
 	Url   url.URL
-	State ProxyState
+	State ProxyHealth
 }
 
-type ProxiesList []Proxies
+type ProxiesAvailableList []ProxiesAvailable
 
-var ProxiesPointer atomic.Pointer[ProxiesList]
-var ProxiesAvailablePointer atomic.Pointer[ProxiesList]
+var ProxiesAvailablePointer atomic.Pointer[ProxiesAvailableList]
+
+func GetProxiesAvailableList() ProxiesAvailableList {
+
+	var proxies ProxiesAvailableList
+	proxiesPtr := ProxiesAvailablePointer.Load()
+
+	if proxiesPtr != nil {
+		proxies = append(proxies, (*proxiesPtr)...)
+		return proxies
+	}
+
+	return proxies
+}

@@ -62,9 +62,8 @@ func (c *Catalog) GetServersCatalog() error {
 			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
 		}
 		urls = append(urls, Proxies{
-			Name:  s.Name,
-			Url:   serveUrl,
-			State: Pending,
+			Name: s.Name,
+			Url:  serveUrl,
 		})
 	}
 
