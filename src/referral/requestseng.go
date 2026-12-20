@@ -10,7 +10,7 @@ import (
 
 func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 
-	proxiesPtr := backends.ProxiesPointer.Load()
+	proxiesPtr := backends.ProxiesAvailablePointer.Load()
 	proxies := *proxiesPtr
 
 	proxiesRead := make(backends.ProxiesList, len(proxies))

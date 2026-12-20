@@ -5,7 +5,7 @@ import (
 	"go_away/src/backends"
 	"net/http"
 	"slices"
-	"sync/atomic"
+	"sync"
 	"time"
 )
 
@@ -16,10 +16,19 @@ const (
 	Unhealthy ProxyHealth = "unhealthy"
 )
 
+type ProxyHealthCounter struct {
+	Count int64
+	State backends.ProxyState
+}
+
+var (
+	healthMu       sync.Mutex
+	HealthCounters = make(map[string]ProxyHealthCounter)
+)
+
 type ProxyHealthState struct {
 	Threshold int64
 	Status    ProxyHealth
-	Count     atomic.Int64
 }
 
 var HealthState = map[backends.ProxyState]*ProxyHealthState{
@@ -45,31 +54,39 @@ func HealthEndpoint() {
 	proxiesUpdated := make(backends.ProxiesList, len(*proxies))
 	copy(proxiesUpdated, *proxies)
 
-	state := backends.Pending
-
 	for i, p := range proxiesUpdated {
 		fmt.Printf("Checking health in : %s\n", p.Name)
 
 		resp, err := client.Get(p.Url.String() + "/health")
 
+		state := backends.Alive
 		if err != nil || resp.StatusCode != 200 {
 			state = backends.Dead
-		} else {
-			state = backends.Alive
 		}
 
 		resp.Body.Close()
 
 		proxiesUpdated[i].State = state
-
-		HealthState[state].Count.Add(1)
-
 		ManageBlocks(p.Url, state)
 
-		if HealthState[state].Count.Load() >= HealthState[state].Threshold {
-			HealthState[state].Count.Store(0)
+		threshold := HealthState[state].Threshold
+		key := p.Url.String()
+
+		healthMu.Lock()
+		counter := HealthCounters[key]
+		if counter.State != state {
+			counter.State = state
+			counter.Count = 1
+		} else {
+			counter.Count++
 		}
 
+		if counter.Count >= threshold {
+			counter.Count = 0
+		}
+
+		HealthCounters[key] = counter
+		healthMu.Unlock()
 	}
 
 	proxiesUpdated = slices.DeleteFunc(proxiesUpdated, func(p backends.Proxies) bool {
@@ -77,5 +94,5 @@ func HealthEndpoint() {
 			return p.Url.String() == b.Url.String()
 		})
 	})
-	backends.ProxiesPointer.Store(&proxiesUpdated)
+	backends.ProxiesAvailablePointer.Store(&proxiesUpdated)
 }

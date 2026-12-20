@@ -22,3 +22,4 @@ type Proxies struct {
 type ProxiesList []Proxies
 
 var ProxiesPointer atomic.Pointer[ProxiesList]
+var ProxiesAvailablePointer atomic.Pointer[ProxiesList]
