@@ -27,7 +27,7 @@ func GoServer(machine *machine.TicketMachine) error {
 
 			log.Printf("Proxy error in %s - %s: %v", r.Method, r.URL.Path, err)
 
-			status := http.StatusInternalServerError
+			status := http.StatusServiceUnavailable
 			msg := fmt.Sprintf("Backend service unavailable: %s", err)
 
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")

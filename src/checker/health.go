@@ -39,7 +39,7 @@ func CheckHealth() {
 	healthMu.Lock()
 	defer healthMu.Unlock()
 
-	for i, p := range proxiesAll {
+	for _, p := range proxiesAll {
 		fmt.Printf("\nChecking health in : %s\n", p.Name)
 
 		state := backends.Unhealthy
