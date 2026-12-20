@@ -55,16 +55,16 @@ func (c *Catalog) GetServersCatalog() error {
 		return fmt.Errorf("Error retrieving and listing servers from catalog: %w", err)
 	}
 
-	var urls ListProxies
+	var urls ProxiesList
 	for _, s := range c.Servers {
 		serveUrl := url.URL{
 			Scheme: "http",
 			Host:   fmt.Sprintf("%s:%d", s.Host, s.Port),
 		}
 		urls = append(urls, Proxies{
-			Name:   s.Name,
-			Url:    serveUrl,
-			Status: Pending,
+			Name:  s.Name,
+			Url:   serveUrl,
+			State: Pending,
 		})
 	}
 
@@ -72,7 +72,7 @@ func (c *Catalog) GetServersCatalog() error {
 		return fmt.Errorf("No servers in catalog")
 	}
 
-	ProxysPointer.Store(&urls)
+	ProxiesPointer.Store(&urls)
 
 	return nil
 }

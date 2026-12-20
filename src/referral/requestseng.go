@@ -10,14 +10,14 @@ import (
 
 func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 
-	proxiesPtr := backends.ProxysPointer.Load()
+	proxiesPtr := backends.ProxiesPointer.Load()
 	proxies := *proxiesPtr
 
-	proxiesRead := make(backends.ListProxies, len(proxies))
+	proxiesRead := make(backends.ProxiesList, len(proxies))
 	copy(proxiesRead, proxies)
 
 	proxiesAlive := slices.DeleteFunc(proxiesRead, func(p backends.Proxies) bool {
-		return p.Status != backends.Alive
+		return p.State != backends.Alive
 	})
 	if len(proxiesAlive) == 0 {
 		return url.URL{}, fmt.Errorf("No live proxies: %v", proxiesAlive)

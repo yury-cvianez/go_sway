@@ -14,11 +14,11 @@ const (
 )
 
 type Proxies struct {
-	Name   string
-	Url    url.URL
-	Status ProxyState
+	Name  string
+	Url   url.URL
+	State ProxyState
 }
 
-type ListProxies []Proxies
+type ProxiesList []Proxies
 
-var ProxysPointer atomic.Pointer[ListProxies]
+var ProxiesPointer atomic.Pointer[ProxiesList]
