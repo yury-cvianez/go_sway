@@ -65,9 +65,10 @@ func HealthEndpoint() {
 			if resp.StatusCode == http.StatusOK {
 				state = backends.Alive
 			}
+			resp.Body.Close()
 		}
 
-		resp.Body.Close()
+		healthMu.Lock()
 
 		proxiesUpdated[i].State = state
 		ManageBlocks(p.Url, state)
@@ -75,7 +76,6 @@ func HealthEndpoint() {
 		threshold := HealthState[state].Threshold
 		key := p.Url.String()
 
-		healthMu.Lock()
 		counter := HealthCounters[key]
 		if counter.State != state {
 			counter.State = state
@@ -89,6 +89,7 @@ func HealthEndpoint() {
 		}
 
 		HealthCounters[key] = counter
+
 		healthMu.Unlock()
 	}
 

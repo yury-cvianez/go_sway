@@ -12,6 +12,7 @@ func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 
 	proxiesPtr := backends.ProxiesAvailablePointer.Load()
 	proxies := *proxiesPtr
+	fmt.Printf("Proxies Available: %v\n", proxies)
 
 	proxiesRead := make(backends.ProxiesList, len(proxies))
 	copy(proxiesRead, proxies)

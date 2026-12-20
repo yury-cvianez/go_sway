@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"fmt"
 	"go_away/src/backends"
 	"net/url"
 	"slices"
@@ -50,4 +51,6 @@ func ManageBlocks(url url.URL, state backends.ProxyState) {
 
 	// update block list
 	ProxiesBlockPointer.Store(&blocks)
+
+	fmt.Printf("Proxies Block : %v\n", blocks)
 }
