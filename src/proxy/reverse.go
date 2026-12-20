@@ -1,11 +1,14 @@
 package proxy
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"go_away/src/machine"
 	"go_away/src/referral"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httputil"
 )
@@ -27,12 +30,31 @@ func GoServer(machine *machine.TicketMachine) error {
 
 			log.Printf("Proxy error in %s - %s: %v", r.Method, r.URL.Path, err)
 
-			status := http.StatusServiceUnavailable
-			msg := fmt.Sprintf("Backend service unavailable: %s", err)
+			status := http.StatusBadGateway
+			msg := "Bad Gateway"
+
+			var netErr net.Error
+
+			switch {
+				case errors.As(err, &netErr) && netErr.Timeout();
+					status = http.StatusGatewayTimeout
+					msg := "Gateway Timeout"
+
+				case errors.Is(err, syscall.ECONNREFUSED) || strings.Contains(err.Error(), "no Host in request URL"):
+					status = http.StatusServiceUnavailable
+					msg = "Service Unavailable right now"
+
+				default
+					status := http.StatusBadGateway
+					msg := "Bad Gateway"
+			}
 
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Retry-After", "30")
 			w.WriteHeader(status)
-			_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
+		   	_ = json.NewEncoder(w).Encode(map[string]string{
+		        "error": message,
+		    })
 		},
 	}
 
