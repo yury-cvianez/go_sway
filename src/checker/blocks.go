@@ -19,7 +19,7 @@ var ProxiesBlockPointer atomic.Pointer[BlockList]
 
 var NoBlock = []backends.ProxyState{backends.Alive}
 
-func GetBlocks() BlockList {
+func SignBlocks() BlockList {
 
 	var blocks BlockList
 

@@ -50,7 +50,7 @@ func HealthEndpoint() {
 
 	proxies := backends.ProxiesPointer.Load()
 	client := http.Client{Timeout: 8 * time.Second}
-	blocks := GetBlocks()
+	blocks := SignBlocks()
 
 	proxiesUpdated := make(backends.ProxiesList, len(*proxies))
 	copy(proxiesUpdated, *proxies)
@@ -77,16 +77,16 @@ func HealthEndpoint() {
 		key := p.Url.String()
 
 		counter := HealthCounters[key]
+		if counter.Count >= threshold {
+			counter.Count = 0
+			SetBlocks(p.Url, state, blocks)
+		}
+
 		if counter.State != state {
 			counter.State = state
 			counter.Count = 1
 		} else {
 			counter.Count++
-		}
-
-		if counter.Count >= threshold {
-			counter.Count = 0
-			SetBlocks(p.Url, state, blocks)
 		}
 
 		HealthCounters[key] = counter
