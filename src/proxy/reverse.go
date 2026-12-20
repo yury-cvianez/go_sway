@@ -14,6 +14,16 @@ import (
 	"syscall"
 )
 
+func writeJSONError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Retry-After", "30")
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"error": message,
+	})
+}
+
 func GoServer(machine *machine.TicketMachine) error {
 
 	proxy := &httputil.ReverseProxy{
@@ -50,12 +60,7 @@ func GoServer(machine *machine.TicketMachine) error {
 				msg = "Bad Gateway"
 			}
 
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			w.Header().Set("Retry-After", "30")
-			w.WriteHeader(status)
-			_ = json.NewEncoder(w).Encode(map[string]string{
-				"error": msg,
-			})
+			writeJSONError(w, status, msg)
 		},
 	}
 
