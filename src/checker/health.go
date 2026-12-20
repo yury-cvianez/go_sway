@@ -59,9 +59,12 @@ func HealthEndpoint() {
 
 		resp, err := client.Get(p.Url.String() + "/health")
 
-		state := backends.Alive
-		if err != nil || resp.StatusCode != 200 {
-			state = backends.Dead
+		state := backends.Dead
+
+		if err == nil {
+			if resp.StatusCode == http.StatusOK {
+				state = backends.Alive
+			}
 		}
 
 		resp.Body.Close()
