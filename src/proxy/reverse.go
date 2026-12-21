@@ -15,8 +15,6 @@ import (
 	"net/http/httputil"
 )
 
-var Idempotent = []string{"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"}
-
 type ctxKey string
 
 const keywritError ctxKey = "rewriteError"
@@ -33,9 +31,34 @@ type errorCheckTransport struct {
 	base http.RoundTripper
 }
 
+func isIdempotent(method string) bool {
+
+	var Idempotent = []string{
+		http.MethodGet,
+		http.MethodHead,
+		http.MethodOptions,
+		http.MethodTrace,
+		http.MethodPut,
+		http.MethodDelete,
+	}
+
+	for _, m := range Idempotent {
+		if method == m {
+			return true
+		}
+	}
+
+	return false
+}
+
 func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
+	if !isIdempotent(req.Method) {
+		return t.retry.RoundTrip(req)
+	}
+
 	var bodyBytes []byte
+
 	if req.Body != nil {
 		var err error
 		bodyBytes, err = io.ReadAll(req.Body)
