@@ -1,6 +1,7 @@
 package proxy
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,7 +15,27 @@ import (
 	"syscall"
 )
 
+const keywritError string = "keyerror"
+
+type rewriteState struct {
+	err error
+}
+
+type errorCheckTransport struct {
+	base http.RoundTripper
+}
+
+func (t *errorCheckTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+
+	if state, ok := req.Context().Value(keywritError).(*rewriteState); ok && state.err != nil {
+		return nil, state.err
+	}
+
+	return t.base.RoundTrip(req)
+}
+
 func writeJSONError(w http.ResponseWriter, status int, message string) {
+
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Retry-After", "30")
 	w.WriteHeader(status)
@@ -29,17 +50,28 @@ func GoServer(machine *machine.TicketMachine) error {
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
 
+			state := &rewriteState{}
+			ctx := context.WithValue(r.Out.Context(), keywritError, state)
+			r.Out = r.Out.WithContext(ctx)
+
 			destiny, error := referral.OpenInternalRequest(machine)
-			if error != nil {
+			if error != "" {
+				state.err = errors.New(error)
 				return
 			}
 
 			r.SetURL(&destiny)
 		},
-
+		Transport: &errorCheckTransport{
+			base: http.DefaultTransport,
+		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 
 			log.Printf("Proxy error in %s - %s: %v", r.Method, r.URL.Path, err)
+
+			if state, ok := r.Context().Value(keywritError).(*rewriteState); ok && state.err != nil {
+				http.Error(w, fmt.Sprintf("%v", state.err), http.StatusServiceUnavailable)
+			}
 
 			status := http.StatusBadGateway
 			msg := "Bad Gateway"

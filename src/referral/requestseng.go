@@ -1,7 +1,6 @@
 package referral
 
 import (
-	"errors"
 	"fmt"
 	"go_away/src/backends"
 	"go_away/src/machine"
@@ -9,9 +8,9 @@ import (
 	"slices"
 )
 
-var ErrNoProxyAvailable = errors.New("no proxy available in request URL")
+var ErrNoProxyAvailable = "no proxy available in request URL"
 
-func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
+func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, string) {
 
 	proxies := backends.GetProxiesAvailableList()
 	fmt.Printf("Proxies Available: %v\n", proxies)
@@ -30,5 +29,5 @@ func OpenInternalRequest(machine *machine.TicketMachine) (url.URL, error) {
 	server := proxiesAlive[index]
 	fmt.Printf(" --- Server: %s\n", server.Name)
 
-	return server.Url, nil
+	return server.Url, ""
 }
