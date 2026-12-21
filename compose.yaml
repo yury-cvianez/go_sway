@@ -49,5 +49,5 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - /home/yury/works/dockers/go_sway/appproxy:/app/config:ro,Z
+      - /home/.../appproxy:/app/config:ro,Z
     restart: unless-stopped

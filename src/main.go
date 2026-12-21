@@ -23,7 +23,7 @@ func main() {
 	// Perform checks periodically
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	checker.AsyncChecker(ctx, 5*time.Second)
+	checker.AsyncChecker(ctx, 10*time.Second)
 
 	serverMachine := &machine.TicketMachine{}
 	if error := proxy.GoServer(serverMachine); error != nil {
