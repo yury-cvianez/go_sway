@@ -15,7 +15,9 @@ import (
 	"syscall"
 )
 
-const keywritError string = "keyerror"
+type ctxKey string
+
+const keywritError ctxKey = "rewriteError"
 
 type rewriteState struct {
 	err error
@@ -55,8 +57,8 @@ func GoServer(machine *machine.TicketMachine) error {
 			r.Out = r.Out.WithContext(ctx)
 
 			destiny, error := referral.OpenInternalRequest(machine)
-			if error != "" {
-				state.err = errors.New(error)
+			if error != nil {
+				state.err = error
 				return
 			}
 
@@ -71,6 +73,7 @@ func GoServer(machine *machine.TicketMachine) error {
 
 			if state, ok := r.Context().Value(keywritError).(*rewriteState); ok && state.err != nil {
 				http.Error(w, fmt.Sprintf("%v", state.err), http.StatusServiceUnavailable)
+				return
 			}
 
 			status := http.StatusBadGateway
