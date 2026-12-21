@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httputil"
+	"net/url"
 )
 
 type ctxKey string
@@ -24,7 +25,8 @@ type rewriteState struct {
 }
 
 type retryTransport struct {
-	retry http.RoundTripper
+	retry      http.RoundTripper
+	getNextURL func() (url.URL, error)
 }
 
 type errorCheckTransport struct {
@@ -71,16 +73,21 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
 	resp, err := t.retry.RoundTrip(req)
 	if err != nil ||
-		(resp != nil &&
-			(resp.StatusCode == http.StatusGatewayTimeout ||
-				resp.StatusCode == http.StatusBadGateway)) {
+		(resp != nil && resp.StatusCode == http.StatusBadGateway) {
 
 		if resp != nil && resp.Body != nil {
 			resp.Body.Close()
 		}
 		fmt.Println("Primeira tentativa falhou, reenviando requisição...")
 
+		destiny, err := t.getNextURL()
+		if err != nil {
+			return nil, err
+		}
+
 		retryReq := req.Clone(req.Context())
+		retryReq.URL = &destiny
+
 		if bodyBytes != nil {
 			retryReq.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 		}
@@ -132,6 +139,9 @@ func GoServer(machine *machine.TicketMachine) error {
 		Transport: &errorCheckTransport{
 			base: &retryTransport{
 				retry: http.DefaultTransport,
+				getNextURL: func() (url.URL, error) {
+					return referral.OpenInternalRequest(machine)
+				},
 			},
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
