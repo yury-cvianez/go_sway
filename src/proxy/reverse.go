@@ -86,7 +86,9 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 
 		retryReq := req.Clone(req.Context())
-		retryReq.URL = &destiny
+		retryReq.URL.Scheme = destiny.Scheme
+		retryReq.URL.Host = destiny.Host
+		retryReq.Host = destiny.Host
 
 		if bodyBytes != nil {
 			retryReq.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
