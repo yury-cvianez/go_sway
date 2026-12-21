@@ -19,7 +19,11 @@ type Parameters struct {
 
 func _open_catalog() (*os.File, error) {
 
-	jFile, err := os.Open("catalog.json")
+	catalogPath := os.Getenv("CATALOG_PATH")
+	if catalogPath == "" {
+		catalogPath = "/app/config/catalog.json"
+	}
+	jFile, err := os.Open(catalogPath)
 	if err != nil {
 		return nil, fmt.Errorf("Error open file catalog: %w", err)
 	}

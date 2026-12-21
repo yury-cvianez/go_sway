@@ -1,34 +1,55 @@
 
 services:
   backend1:
-    build: .
+    build:
+      context: .
+      target: appserver
     container_name: backend1
     env_file:
       - .env
     environment:
       BACKEND_ID: "1"
-    ports:
-      - "5215:5215"
+    expose:
+      - "5215"
     restart: unless-stopped
 
   backend2:
-    build: .
+    build:
+      context: .
+      target: appserver
     container_name: backend2
     env_file:
       - .env
     environment:
       BACKEND_ID: "2"
-    ports:
-      - "5316:5316"
+    expose:
+      - "5316"
     restart: unless-stopped
 
   backend3:
-    build: .
+    build:
+      context: .
+      target: appserver
     container_name: backend3
     env_file:
       - .env
     environment:
       BACKEND_ID: "3"
+    expose:
+      - "5417"
+    restart: unless-stopped
+
+  appproxy:
+    build:
+      context: .
+      target: appproxy
+    container_name: appproxy
+    env_file:
+      - .env
+    environment:
+      CATALOG_PATH: /app/config/catalog.json
     ports:
-      - "5417:5417"
+      - "3000:3000"
+    volumes:
+      - /home/yury/works/dockers/go_sway/appproxy:/app/config:ro,Z
     restart: unless-stopped
