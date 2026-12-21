@@ -1,19 +1,21 @@
 package proxy
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"go_away/src/machine"
 	"go_away/src/referral"
+	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/http/httputil"
-	"strings"
-	"syscall"
 )
+
+var Idempotent = []string{"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"}
 
 type ctxKey string
 
@@ -23,8 +25,48 @@ type rewriteState struct {
 	err error
 }
 
+type retryTransport struct {
+	retry http.RoundTripper
+}
+
 type errorCheckTransport struct {
 	base http.RoundTripper
+}
+
+func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+
+	var bodyBytes []byte
+	if req.Body != nil {
+		var err error
+		bodyBytes, err = io.ReadAll(req.Body)
+		if err != nil {
+			return nil, err
+		}
+		req.Body.Close()
+		req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+	}
+
+	resp, err := t.retry.RoundTrip(req)
+	if err != nil ||
+		(resp != nil &&
+			(resp.StatusCode == http.StatusGatewayTimeout ||
+				resp.StatusCode == http.StatusBadGateway)) {
+
+		if resp != nil && resp.Body != nil {
+			resp.Body.Close()
+		}
+		fmt.Println("Primeira tentativa falhou, reenviando requisição...")
+
+		retryReq := req.Clone(req.Context())
+		if bodyBytes != nil {
+			retryReq.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+		}
+
+		return t.retry.RoundTrip(retryReq)
+
+	}
+
+	return resp, err
 }
 
 func (t *errorCheckTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -65,7 +107,9 @@ func GoServer(machine *machine.TicketMachine) error {
 			r.SetURL(&destiny)
 		},
 		Transport: &errorCheckTransport{
-			base: http.DefaultTransport,
+			base: &retryTransport{
+				retry: http.DefaultTransport,
+			},
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 
@@ -85,10 +129,6 @@ func GoServer(machine *machine.TicketMachine) error {
 			case errors.As(err, &netErr) && netErr.Timeout():
 				status = http.StatusGatewayTimeout
 				msg = "Gateway Timeout"
-
-			case errors.Is(err, syscall.ECONNREFUSED) || strings.Contains(err.Error(), "no Host in request URL"):
-				status = http.StatusServiceUnavailable
-				msg = "Service Unavailable right now"
 
 			default:
 				status = http.StatusBadGateway

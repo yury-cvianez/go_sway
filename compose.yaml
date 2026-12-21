@@ -44,8 +44,6 @@ services:
       context: .
       target: appproxy
     container_name: appproxy
-    env_file:
-      - .env
     environment:
       CATALOG_PATH: /app/config/catalog.json
     ports:
